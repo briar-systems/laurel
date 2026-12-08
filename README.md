@@ -93,8 +93,8 @@ results side by side.
 ## Local dependencies
 
 The project builds with mach 7. Each dependency is pinned by a gitlink
-committed under `dep/`, and `mach-std`, `mach-http`, `mach-crypto` and
-`mach-encoding` follow `branch/dev` until their mach 7 releases. Session and
+committed under `dep/`, at the release version `mach.toml` names for
+`mach-std`, `mach-http`, `mach-crypto` and `mach-encoding`. Session and
 CSRF tokens use the base64 module from `mach-encoding`. Build output goes under
 the work directory, `out/<target>/<profile>`.
 
