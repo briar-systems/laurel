@@ -1,6 +1,6 @@
 [project]
 id = "bench"
-mach = "^7"
+mach = "^8"
 version = "0.1.0"
 src = "src"
 work = "out/{target.name}/{profile.name}"
@@ -41,7 +41,8 @@ need = []
 
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
-version = "^10.0.0"
+version = "^10.9.0"
+pin = "2f7223e7c4b5ad71385fc4a26095371c84450762"
 
 # the laurel this benchmark lives in, so it measures the working tree
 [dep.laurel]
@@ -49,4 +50,11 @@ path = "../../../"
 
 [dep.http]
 git = "https://github.com/briar-systems/mach-http"
-version = "^0.26.0"
+version = "^0.26.2"
+pin = "cec723bee5a91c3848c8d3b32eb8161a834ca376"
+
+[dep.crypto]
+pin = "a3da4113ff069871980f95919679f1d7b2fa6c7c"
+
+[dep.encoding]
+pin = "2d12256785b77e3455850fe13f869735e0590f39"

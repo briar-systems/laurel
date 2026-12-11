@@ -21,7 +21,7 @@ mach build . --profile release
 PORT=8080 mach run . --profile release
 ```
 
-`mach dep pull` realizes the pins committed under `dep/` and copies laurel from
+`mach dep pull` realizes the pins in `mach.toml` under `dep/` and copies laurel from
 this working tree. The server listens on `127.0.0.1:$PORT` (8080 without it),
 prints the port once the application is ready, and on SIGTERM or SIGINT drains,
 stops the application and its task, and prints what it served.

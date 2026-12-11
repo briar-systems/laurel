@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.24.2] - 2026-12-11
+
+### Changed
+
+- The compiler range is `^8`, and dependencies are pinned in `mach.toml` in place of gitlinks, `demo` and `doc/bench/laurel` included. Dependencies move to releases that admit mach 8: `mach-std` `^10.9.0`, `mach-crypto` `^0.30.3`, `mach-http` `^0.26.2` and `mach-encoding` `^0.1.2` (briar-systems/mach#5311).
+
 ## [0.24.1] - 2026-11-24
 
 ### Fixed
