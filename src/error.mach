@@ -555,9 +555,9 @@ fun hostile_reallocate(ctx: ptr, allocation: ptr, old_size: usize,
 
 #[testing]
 fun hostile_deallocate(ctx: ptr, allocation: ptr, size: usize,
-    align: usize) i64 {
+    align: usize) err[A.Error] {
     val state: *HostileAllocator = ctx::*HostileAllocator;
-    if (state == nil) { ret -1; }
+    if (state == nil) { ret err[A.Error].err{A.Error.invalid{}}; }
     ret state.backing.fn_deallocate(state.backing.ctx, allocation, size, align);
 }
 
@@ -665,6 +665,7 @@ fun hostile_fixture_init_with_limits(fixture: *HostileFixture, generation: u64,
     fixture.allocator.fn_allocate   = hostile_allocate;
     fixture.allocator.fn_reallocate = hostile_reallocate;
     fixture.allocator.fn_deallocate = hostile_deallocate;
+    fixture.allocator.fn_zallocate  = nil;
     if (!context.bind(?fixture.request_context, ?fixture.exchange,
         context.Params{items: nil, len: 0, generation: generation}, 8,
         ?fixture.allocator, fixture::ptr, 1, nil,
