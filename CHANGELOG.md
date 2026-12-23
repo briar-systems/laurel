@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-23
+
+### Changed
+
+- The released archives are built with mach 8.24.0. The source is that of 0.25.0.
+
 ## [0.25.0] - 2026-12-22
 
 ### Changed

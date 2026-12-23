@@ -1,7 +1,7 @@
 [project]
 id = "laurel"
 mach = "^8"
-version = "0.25.0"
+version = "0.25.1"
 src = "src"
 work = "out/{target.name}/{profile.name}"
 
