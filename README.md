@@ -92,7 +92,7 @@ results side by side.
 
 ## Local dependencies
 
-The project builds with mach 8. Each dependency is pinned in `mach.toml` at
+The project builds with mach 8.23.0 or later. Each dependency is pinned in `mach.toml` at
 the release `mach-std`, `mach-http`, `mach-crypto` and `mach-encoding` name,
 and `mach dep pull .` realizes them under `dep/`. Session and
 CSRF tokens use the base64 module from `mach-encoding`. Build output goes under
