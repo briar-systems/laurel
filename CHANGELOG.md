@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-25
+
 ### Fixed
 
 - A HEAD request to a handler that renders a body, or to a path with no route, is answered with the status and fields GET would have, `content-length` included. It was answered with a 500. #207
