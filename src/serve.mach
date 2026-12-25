@@ -44,6 +44,7 @@ use A:               std.allocator;
 use fixed_allocator: std.allocator.fixed;
 use std.allocator.page;
 use std.chrono.duration;
+use std.chrono.monotonic;
 use std.chrono.time;
 use std.crypto.ct;
 use io_error: std.io.error;
@@ -250,8 +251,9 @@ pub fun config_default(address: ip.Endpoint) Config {
         allocator: nil, ready: nil, ready_ctx: nil};
 }
 
+# every deadline is on this clock, which a test can stop
 fun now() time.Instant {
-    val clock: time.InstantClock = time.instant();
+    val clock: time.InstantClock = monotonic.instant();
     if (sel clock.err) { ret time.Instant{sec: 0, nsec: 0}; }
     ret clock.ok;
 }
@@ -1348,14 +1350,14 @@ fun socket_open(ctx: ptr, request_context: *context.Context, work: *ptr) handler
 }
 
 # the event stream's response timeout, how many times over the stream outlives it,
-# and the pause before each event. the pause is the only gap between two writes
-# that is not scheduling, so a stall must eat the rest of the timeout to fail
+# and how far the clock moves before each event. nothing else moves it, so a slow
+# machine cannot reach the timeout
 #[testing]
 val EVENT_TIMEOUT_NS: u64 = 300000000;
 #[testing]
 val EVENT_LIFETIMES:  i64 = 3;
 #[testing]
-val EVENT_PAUSE_NS:   u64 = 10000000;
+val EVENT_PAUSE_NS:   u64 = 100000000;
 
 # an event stream fed from another thread: each event published there wakes the
 # host, which pulls it here. it ends once that thread marks it done
@@ -1933,7 +1935,7 @@ fun event_scenario(client: *Client) i64 {
     var event: [10]u8;
     memory.raw_copy(?event[0], "data: 0\n\n", 10);
     for (time.instant_before(now(), until)) {
-        os.sleep(EVENT_PAUSE_NS::i64);
+        if (!monotonic.advance(EVENT_PAUSE_NS)) { ret 6; }
         atomic.store(?client.fixture.published, sent + 1);
         if (!context.wake(client.fixture.stream_waker)) { ret 5; }
         event[6] = '0' + (sent % 10)::u8;
@@ -1967,7 +1969,8 @@ fun client_ready(ctx: ptr, endpoint: ip.Endpoint) {
 test serve__sigterm_drains_a_request_in_flight {
     var host: Host;
     host.valid = false;
-    if (!init(?host, options_default())) { ret 1; }
+    # time stands still but where the scenario moves it
+    if (!monotonic.freeze() || !init(?host, options_default())) { ret 1; }
     var fixture: Fixture;
     if (!assemble(?fixture, providers(?host))) { ret 2; }
     var client: Client;
@@ -2006,7 +2009,8 @@ test serve__sigterm_drains_a_request_in_flight {
 test serve__an_event_stream_lives_while_it_makes_progress {
     var host: Host;
     host.valid = false;
-    if (!init(?host, options_default())) { ret 1; }
+    # time stands still but where the scenario moves it
+    if (!monotonic.freeze() || !init(?host, options_default())) { ret 1; }
     var fixture: Fixture;
     if (!assemble(?fixture, providers(?host))) { ret 2; }
     var client: Client;

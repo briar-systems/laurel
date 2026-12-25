@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `laurel.serve` reads its time from `std.chrono.monotonic`, so a test that stops that clock decides when its deadlines pass. Needs std 11.12. #220
+
 ## [0.28.0] - 2026-12-25
 
 ### Changed
