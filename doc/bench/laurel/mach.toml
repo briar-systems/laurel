@@ -50,8 +50,8 @@ path = "../../../"
 
 [dep.http]
 git = "https://github.com/briar-systems/mach-http"
-version = "^0.32.1"
-pin = "05464554f0c3b013a3b17e44f3770e30cdd55968"
+version = "^0.33.0"
+pin = "6ac49fd45cacb4aa3dc9d767beb7c4d9d389ee14"
 
 [dep.crypto]
 pin = "41af92f7c667675b6a9b33ef8a89f98260bcf232"
