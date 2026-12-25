@@ -1183,9 +1183,9 @@ val ECHO_LIMIT: usize = 64;
 # publishes a snapshot, and the routes answer from per-request arena storage
 #[testing]
 rec Fixture {
-    routes:         [5]router.Route;
-    specifications: [5]http_router.Route;
-    compiled:       [5]http_router.CompiledRoute;
+    routes:         [6]router.Route;
+    specifications: [6]http_router.Route;
+    compiled:       [6]http_router.CompiledRoute;
     segments:       [8]http_router.Segment;
     matcher:        router.Router;
     stack:          middleware.Stack;
@@ -1477,7 +1477,10 @@ fun observe_finish(ctx: ptr, event: *observability.RequestEvent) {
 }
 
 #[testing]
-fun observe_error(ctx: ptr, event: *observability.RequestEvent, app_error: error.AppError) {}
+fun observe_error(ctx: ptr, event: *observability.RequestEvent, app_error: error.AppError) {
+    val fixture: *Fixture = ctx::*Fixture;
+    fixture.finished = fixture.finished + 1;
+}
 
 #[testing]
 fun fixture_route(method_kind: method.Kind, pattern: str, name: str, call: handler.EnterFun,
@@ -1499,6 +1502,7 @@ fun assemble(fixture: *Fixture, host: provider.Provider) bool {
         echo_resume, ctx);
     fixture.routes[3]    = fixture_route(method.GET, "/socket", "socket.open", socket_open, nil, ctx);
     fixture.routes[4]    = fixture_route(method.GET, "/events", "events.show", events_show, nil, ctx);
+    fixture.routes[5]    = fixture_route(method.HEAD, "/hello", "hello.head", hello_show, nil, ctx);
     fixture.ws_opened    = 0;
     fixture.ws_ended     = 0;
     fixture.ws_clean     = 0;
@@ -1506,9 +1510,9 @@ fun assemble(fixture: *Fixture, host: provider.Provider) bool {
     fixture.stream_ready = 0;
     fixture.stream_done  = 0;
     val storage: router.Storage = router.Storage{specifications: ?fixture.specifications[0],
-        specification_cap: 5, compiled_routes: ?fixture.compiled[0], compiled_route_cap: 5,
+        specification_cap: 6, compiled_routes: ?fixture.compiled[0], compiled_route_cap: 6,
         segments:          ?fixture.segments[0], segment_cap: 8};
-    if (router.compile(?fixture.matcher, ?fixture.routes[0], 5, storage,
+    if (router.compile(?fixture.matcher, ?fixture.routes[0], 6, storage,
         router.limits_default()).status != router.COMPILE_OK) { ret false; }
     fixture.stack    = middleware.Stack{items: nil, len: 0};
     fixture.items[0] = host;
@@ -1602,6 +1606,16 @@ test serve__application_runs_under_the_harness_unchanged {
     one.suspend = true;
     if (testing.invoke(?harness, one, ?result) != testing.INVOKE_OK || !body_is(?result, "abcde")
         || result.suspensions == 0) { ret 7; }
+    # a HEAD answers as GET does, without the body, also where no route does
+    one = testing.request(message.version_h1(1, 1), method.from_kind(method.HEAD),
+        target.origin(view.view("/hello", 6), view.view("/hello", 6), view.view(nil, 0)), none, view.view("r3", 2));
+    if (testing.invoke(?harness, one, ?result) != testing.INVOKE_OK || !body_is(?result, "")
+        || result.response.status != status.OK) { ret 10; }
+    val length: *field.Field = testing.response_field(?result, view.view("content-length", 14));
+    if (length == nil || !view.view_eq_str(length.value, "5")) { ret 11; }
+    one.target = target.origin(view.view("/nowhere", 8), view.view("/nowhere", 8), view.view(nil, 0));
+    if (testing.invoke(?harness, one, ?result) != testing.INVOKE_ERROR || !body_is(?result, "")
+        || result.response.status != status.NOT_FOUND) { ret 12; }
     val deadline: opt[time.Instant] = opt[time.Instant].some{time.Instant{sec: 2, nsec: 0}};
     if (testing.drain(?harness, deadline).status != lifecycle.TRANSITION_OK
         || task.drain(fixture.tasks, deadline).status != task.DRAIN_DONE
@@ -1794,11 +1808,35 @@ fun closed(stream: *tcp.Stream) bool {
     ret got.ok == 0;
 }
 
+# whether the whole answer to `request`, read until the server closes, is a head
+# that contains `line` and `length`
+#[testing]
+fun head_only(client: *Client, request: str, line: str, length: str) bool {
+    var stream: tcp.Stream;
+    var buffer: [1024]u8;
+    var have:   usize = 0;
+    if (!connect(client, ?stream)) { ret false; }
+    fin { tcp.stream_close(?stream); }
+    if (!send(?stream, request)) { ret false; }
+    for (have < 1024) {
+        val got: res[usize, io_error.Error] = tcp.stream_read(?stream, ?buffer[have], 1024 - have);
+        if (sel got.err) { ret false; }
+        if (got.ok == 0) { brk; }
+        have = have + got.ok;
+    }
+    ret have > 4 && contains(?buffer[0], have, line) && contains(?buffer[0], have, length)
+        && contains(?buffer[have - 4], 4, "\r\n\r\n");
+}
+
 #[testing]
 fun scenario(client: *Client) i64 {
     var idle: tcp.Stream;
     if (!connect(client, ?idle) || !send(?idle, "GET /hello HTTP/1.1\r\nHost: x\r\n\r\n")
         || !receive(?idle, "\r\n\r\nhello")) { ret 1; }
+    if (!head_only(client, "HEAD /hello HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 200", "content-length: 5\r\n")
+        || !head_only(client, "HEAD /nowhere HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 404", "content-length: ")) { ret 40; }
     # the task runs on its own thread once the application starts
     var attempts: usize = 0;
     var ticked:   bool  = false;
