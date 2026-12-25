@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-24
+
+### Changed
+
+- **Breaking:** http `^0.30.3` is required, so a project that also depends on it moves with it. std `^11.8.0` and crypto `^0.31.2` come with it.
+
 ## [0.25.1] - 2026-12-23
 
 ### Changed
