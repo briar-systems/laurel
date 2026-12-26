@@ -1,7 +1,7 @@
 [project]
 id = "laurel"
 mach = "^8"
-version = "0.29.0"
+version = "0.30.0"
 src = "src"
 work = "out/{target.name}/{profile.name}"
 
@@ -66,8 +66,8 @@ pin = "dbc4dd6e93140ded63bbf9d5aae3c1b9d44a8771"
 
 [dep.http]
 git = "https://github.com/briar-systems/mach-http"
-version = "^0.34.0"
-pin = "ac5c241e8d370b2fed0467c6bf6828a8a930aa5f"
+version = "^0.35.0"
+pin = "e27e9aff4938377407b0a6977c2c373042d4af75"
 
 [dep.encoding]
 git = "https://github.com/briar-systems/mach-encoding"
