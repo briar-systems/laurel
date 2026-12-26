@@ -1,7 +1,7 @@
 [project]
 id = "laurel"
 mach = "^8"
-version = "0.28.0"
+version = "0.29.0"
 src = "src"
 work = "out/{target.name}/{profile.name}"
 
@@ -56,18 +56,18 @@ need = []
 
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
-version = "^11.12.0"
-pin = "98d12b78fa8695a7db2bf679413830d9f6d4ec7c"
+version = "^11.12.1"
+pin = "9460d648b587c625236db97a41ff74ce01958100"
 
 [dep.crypto]
 git = "https://github.com/briar-systems/mach-crypto"
-version = "^0.31.2"
-pin = "41af92f7c667675b6a9b33ef8a89f98260bcf232"
+version = "^0.31.5"
+pin = "dbc4dd6e93140ded63bbf9d5aae3c1b9d44a8771"
 
 [dep.http]
 git = "https://github.com/briar-systems/mach-http"
-version = "^0.33.0"
-pin = "3829330ebc9302affc679148f3e2622764cb99f1"
+version = "^0.34.0"
+pin = "ac5c241e8d370b2fed0467c6bf6828a8a930aa5f"
 
 [dep.encoding]
 git = "https://github.com/briar-systems/mach-encoding"
